@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vía Láctea | Nuestra Galaxia</title>
+<meta name="description" content="Explora la Vía Láctea: datos, herramientas de cálculo y curiosidades sobre nuestra galaxia.">
+
+<style>
+/* =====================================================
+   1. VARIABLES GLOBALES (paleta de colores y tipografía)
+   ===================================================== */
+:root{
+  --principal:   #4b0081; /* morado profundo   */
+  --secundario:  #25206F; /* índigo            */
+  --apoyo:       #0B0B0F; /* casi negro (fondo) */
+  --estelar:     #F4C95D; /* dorado, acento de estrellas / CTA */
+  --estelar-suave: #f7d98a;
+  --texto:       #ECE9F7; /* texto principal claro */
+  --texto-tenue: #ADA8CE; /* texto secundario     */
+  --borde:       rgba(244, 201, 93, 0.25);
+  --superficie:  rgba(255, 255, 255, 0.045);
+
+  --fuente-titulo: Georgia, "Cambria", "Times New Roman", serif;
+  --fuente-cuerpo: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --fuente-datos:  "Consolas", "Courier New", monospace;
+
+  --radio: 14px;
+  --transicion: .25s ease;
+}
+
+/* Reset básico */
+*, *::before, *::after{ box-sizing: border-box; margin:0; padding:0; }
+html{ scroll-behavior: smooth; }
+
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior: auto; }
+  *{ animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}
+
+body{
+  font-family: var(--fuente-cuerpo);
+  background: var(--apoyo);
+  color: var(--texto);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+img, svg{ display:block; max-width:100%; }
+a{ color: inherit; text-decoration: none; }
+ul{ list-style: none; }
+button{ font-family: inherit; cursor: pointer; }
+
+.contenedor{
+  width: min(1140px, 92%);
+  margin-inline: auto;
+}
+
+.seccion-titulo{
+  font-family: var(--fuente-titulo);
+  font-size: clamp(1.8rem, 3.2vw, 2.6rem);
+  letter-spacing: .04em;
+  text-align: center;
+  margin-bottom: .6rem;
+}
+.seccion-subtitulo{
+  text-align: center;
+  color: var(--texto-tenue);
+  max-width: 620px;
+  margin: 0 auto 3rem auto;
+  font-size: .98rem;
+}
+
+/* Foco visible accesible en toda la página */
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible{
+  outline: 2px solid var(--estelar);
+  outline-offset: 3px;
+}
+
+/* =====================================================
+   2. ENCABEZADO / NAVEGACIÓN
+   ===================================================== */
+.encabezado{
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 100;
+  background: rgba(11, 11, 15, 0.75);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--borde);
+}
+.nav{
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: .9rem 0;
+}
+.logo{
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font-family: var(--fuente-titulo);
+  font-size: 1.15rem;
+  letter-spacing: .08em;
+}
+.logo span.punto{
+  width: 10px; height: 10px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, var(--estelar) 55%, transparent 75%);
+  box-shadow: 0 0 10px 2px var(--estelar);
+}
+.nav-enlaces{
+  display: flex;
+  gap: 2rem;
+}
+.nav-enlaces a{
+  font-size: .92rem;
+  color: var(--texto-tenue);
+  position: relative;
+  padding-bottom: 4px;
+  transition: color var(--transicion);
+}
+.nav-enlaces a::after{
+  content:"";
+  position: absolute; left:0; bottom:0;
+  width:0; height:1px;
+  background: var(--estelar);
+  transition: width var(--transicion);
+}
+.nav-enlaces a:hover{ color: var(--texto); }
+.nav-enlaces a:hover::after{ width: 100%; }
+
+.nav-toggle{
+  display:none;
+  background:none; border:none;
+  flex-direction: column; gap:5px;
+  width:32px;
+}
+.nav-toggle span{
+  height:2px; width:100%;
+  background: var(--texto);
+  border-radius: 2px;
+  transition: transform var(--transicion), opacity var(--transicion);
+}
+.nav-toggle.abierto span:nth-child(1){ transform: translateY(7px) rotate(45deg); }
+.nav-toggle.abierto span:nth-child(2){ opacity:0; }
+.nav-toggle.abierto span:nth-child(3){ transform: translateY(-7px) rotate(-45deg); }
+
+@media (max-width: 780px){
+  .nav-toggle{ display:flex; }
+  .nav-enlaces{
+    position: absolute;
+    top: 100%; left:0; right:0;
+    background: rgba(11,11,15,0.97);
+    flex-direction: column;
+    gap: 0;
+    max-height: 0;
+    overflow: hidden;
+    border-bottom: 1px solid var(--borde);
+    transition: max-height var(--transicion);
+  }
+  .nav-enlaces.abierto{ max-height: 320px; }
+  .nav-enlaces a{
+    padding: 1rem var(--contenedor, 4%);
+    padding-left: 6%;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    width: 100%;
+  }
+}
+
+/* =====================================================
+   3. HERO (sección principal con galaxia CSS)
+   ===================================================== */
+.hero{
+  min-height: 100vh;
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding-top: 70px;
+  background:
+    radial-gradient(ellipse at 20% 20%, rgba(75,0,129,0.55), transparent 55%),
+    radial-gradient(ellipse at 80% 75%, rgba(37,32,111,0.6), transparent 55%),
+    var(--apoyo);
+  overflow: hidden;
+}
+
+/* Capa de estrellas generadas por CSS (patrón repetido) */
+.estrellas{
+  position: absolute; inset: 0;
+  background-image:
+    radial-gradient(1px 1px at 10% 20%, #fff, transparent),
+    radial-gradient(1px 1px at 80% 10%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 60% 60%, #fff, transparent),
+    radial-gradient(1px 1px at 30% 80%, #fff, transparent),
+    radial-gradient(1px 1px at 90% 50%, #fff, transparent),
+    radial-gradient(1.5px 1.5px at 45% 35%, #fff, transparent),
+    radial-gradient(1px 1px at 15% 65%, #fff, transparent),
+    radial-gradient(1px 1px at 70% 90%, #fff, transparent);
+  background-repeat: repeat;
+  background-size: 340px 340px;
+  opacity: .55;
+  animation: parpadeo 6s ease-in-out infinite alternate;
+}
+@keyframes parpadeo{ from{ opacity:.35; } to{ opacity:.75; } }
+
+/* Estrellas generadas dinámicamente por JavaScript (ver script) */
+.estrellas-js{
+  position:absolute; inset:0;
+  pointer-events:none;
+}
+.estrella-js{
+  position:absolute;
+  width:2px; height:2px;
+  background:#fff;
+  border-radius:50%;
+  animation: titilar 3s ease-in-out infinite;
+}
+@keyframes titilar{ 0%,100%{ opacity:.15;} 50%{ opacity:1;} }
+
+.hero .contenedor{
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1.1fr .9fr;
+  gap: 2rem;
+  align-items: center;
+}
+@media (max-width: 900px){
+  .hero .contenedor{ grid-template-columns: 1fr; text-align:center; }
+}
+
+.hero-texto .eyebrow{
+  color: var(--estelar);
+  letter-spacing: .25em;
+  font-size: .72rem;
+  text-transform: uppercase;
+  display:block;
+  margin-bottom: .8rem;
+}
+.hero-texto h1{
+  font-family: var(--fuente-titulo);
+  font-size: clamp(2.4rem, 6vw, 4.2rem);
+  letter-spacing: .03em;
+  line-height: 1.05;
+  background: linear-gradient(135deg, #fff 10%, var(--estelar-suave) 60%, var(--principal) 120%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hero-texto p{
+  margin-top: 1.2rem;
+  color: var(--texto-tenue);
+  max-width: 480px;
+}
+@media (max-width: 900px){ .hero-texto p{ margin-inline:auto; } }
+
+.hero-botones{
+  margin-top: 2rem;
+  display:flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+@media (max-width:900px){ .hero-botones{ justify-content:center; } }
+
+.btn{
+  border: none;
+  border-radius: 999px;
+  padding: .85rem 1.7rem;
+  font-size: .92rem;
+  font-weight: 600;
+  transition: transform var(--transicion), box-shadow var(--transicion), background var(--transicion);
+}
+.btn-primario{
+  background: linear-gradient(120deg, var(--principal), var(--secundario));
+  color: #fff;
+  box-shadow: 0 8px 24px -8px rgba(75,0,129,0.7);
+}
+.btn-primario:hover{ transform: translateY(-2px); box-shadow: 0 12px 28px -6px rgba(75,0,129,0.85); }
+.btn-secundario{
+  background: transparent;
+  color: var(--estelar);
+  border: 1px solid var(--borde);
+}
+.btn-secundario:hover{ background: rgba(244,201,93,0.08); }
+
+/* --- Galaxia espiral hecha con CSS (elemento distintivo / firma visual) --- */
+.galaxia{
+  position: relative;
+  width: min(380px, 100%);
+  aspect-ratio: 1/1;
+  margin-inline: auto;
+}
+.galaxia-nucleo{
+  position: absolute; inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at center, #fff 0%, var(--estelar) 12%, var(--principal) 40%, transparent 72%);
+  filter: blur(1px);
+}
+.galaxia-brazos{
+  position: absolute; inset: 0;
+  border-radius: 50%;
+  animation: girar 50s linear infinite;
+}
+.galaxia-brazos::before, .galaxia-brazos::after{
+  content:"";
+  position:absolute;
+  inset: 6%;
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  border: 2px solid transparent;
+}
+.galaxia-brazos::before{
+  background: conic-gradient(from 0deg, transparent 0deg, rgba(244,201,93,0.35) 40deg, transparent 90deg, transparent 180deg, rgba(37,32,111,0.55) 230deg, transparent 290deg, transparent 360deg);
+  border-radius: 50%;
+}
+.galaxia-brazos::after{
+  inset: 16%;
+  background: conic-gradient(from 90deg, transparent 0deg, rgba(255,255,255,0.15) 30deg, transparent 70deg, transparent 200deg, rgba(75,0,129,0.5) 250deg, transparent 300deg);
+  border-radius: 50%;
+}
+@keyframes girar{ from{ transform: rotate(0deg);} to{ transform: rotate(360deg);} }
+
+.galaxia-marcador{
+  position: absolute;
+  top: 32%; left: 74%;
+  display:flex; align-items:center; gap:.4rem;
+  transform: translate(-50%,-50%);
+}
+.galaxia-marcador .sol{
+  width:8px; height:8px; border-radius:50%;
+  background: var(--estelar);
+  box-shadow: 0 0 8px 3px rgba(244,201,93,0.8);
+  animation: pulso 2s ease-in-out infinite;
+}
+.galaxia-marcador .etiqueta{
+  font-family: var(--fuente-datos);
+  font-size: .68rem;
+  background: rgba(11,11,15,0.75);
+  border: 1px solid var(--borde);
+  padding: .15rem .5rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  color: var(--texto);
+}
+@keyframes pulso{ 0%,100%{ transform: scale(1);} 50%{ transform: scale(1.6);} }
+
+.scroll-indicador{
+  position:absolute; bottom: 1.6rem; left:50%; transform: translateX(-50%);
+  font-size:.7rem; letter-spacing:.15em; color: var(--texto-tenue);
+  display:flex; flex-direction:column; align-items:center; gap:.3rem;
+  z-index:2;
+}
+.scroll-indicador span{
+  width:1px; height:22px; background: linear-gradient(var(--estelar), transparent);
+  animation: bajar 1.6s ease-in-out infinite;
+}
+@keyframes bajar{ 0%{ opacity:0; transform: translateY(-4px);} 50%{opacity:1;} 100%{ opacity:0; transform: translateY(8px);} }
+
+/* =====================================================
+   4. TARJETAS DE DATOS (LA GALAXIA EN CIFRAS)
+   ===================================================== */
+.datos{
+  padding: 6rem 0;
+  background: linear-gradient(180deg, var(--apoyo), #100a1f 50%, var(--apoyo));
+  position: relative;
+}
+.grid-datos{
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.2rem;
+}
+@media (max-width: 900px){ .grid-datos{ grid-template-columns: repeat(2,1fr); } }
+@media (max-width: 520px){ .grid-datos{ grid-template-columns: 1fr; } }
+
+.tarjeta-dato{
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 1.6rem 1.3rem;
+  text-align:center;
+  transition: transform var(--transicion), border-color var(--transicion);
+}
+.tarjeta-dato:hover{ transform: translateY(-6px); border-color: var(--estelar); }
+.tarjeta-dato .icono{ font-size: 1.6rem; margin-bottom:.6rem; }
+.tarjeta-dato .valor{
+  font-family: var(--fuente-datos);
+  font-size: 1.5rem;
+  color: var(--estelar);
+  display:block;
+}
+.tarjeta-dato .etiqueta{
+  margin-top:.4rem;
+  font-size: .82rem;
+  color: var(--texto-tenue);
+}
+
+/* Tarjeta de "dato curioso" controlada por el botón del hero */
+.tarjeta-curiosidad{
+  margin-top: 2.2rem;
+  background: linear-gradient(120deg, rgba(75,0,129,0.35), rgba(37,32,111,0.35));
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 1.6rem 1.8rem;
+  display:flex;
+  align-items:center;
+  gap: 1rem;
+  max-width: 760px;
+  margin-inline: auto;
+}
+.tarjeta-curiosidad .icono{ font-size: 1.8rem; flex-shrink:0; }
+#texto-curiosidad{ font-size: .95rem; color: var(--texto); transition: opacity .3s ease; }
+.tarjeta-curiosidad small{ display:block; margin-top:.3rem; color: var(--texto-tenue); font-size:.75rem; }
+
+/* =====================================================
+   5. SERVICIOS / HERRAMIENTAS + FILTRO
+   ===================================================== */
+.herramientas{ padding: 6rem 0; }
+
+.filtros{
+  display:flex; justify-content:center; gap:.7rem; flex-wrap:wrap;
+  margin-bottom: 2.6rem;
+}
+.filtro-btn{
+  background: transparent;
+  border: 1px solid var(--borde);
+  color: var(--texto-tenue);
+  padding: .5rem 1.1rem;
+  border-radius: 999px;
+  font-size: .82rem;
+  transition: all var(--transicion);
+}
+.filtro-btn:hover{ color: var(--texto); }
+.filtro-btn.activo{
+  background: var(--principal);
+  color: #fff;
+  border-color: var(--principal);
+}
+
+.grid-servicios{
+  display:grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.4rem;
+}
+@media (max-width: 950px){ .grid-servicios{ grid-template-columns: 1fr; } }
+
+.tarjeta-servicio{
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 1.8rem;
+  display:flex; flex-direction:column;
+  transition: opacity .3s ease, transform .3s ease;
+}
+.tarjeta-servicio.oculta{ display:none; }
+.tarjeta-servicio h3{
+  font-family: var(--fuente-titulo);
+  font-size: 1.15rem;
+  margin-bottom:.6rem;
+  display:flex; align-items:center; gap:.5rem;
+}
+.tarjeta-servicio p.descripcion{ color: var(--texto-tenue); font-size: .88rem; margin-bottom: 1.1rem; }
+
+.campo{ margin-bottom: .9rem; }
+.campo label{ font-size:.78rem; color: var(--texto-tenue); display:block; margin-bottom:.3rem; }
+.campo input, .campo select{
+  width:100%;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  padding: .55rem .7rem;
+  color: var(--texto);
+  font-size: .88rem;
+}
+.campo input:focus, .campo select:focus{ border-color: var(--estelar); }
+
+.btn-mini{
+  align-self: flex-start;
+  background: var(--secundario);
+  color: #fff;
+  border-radius: 8px;
+  padding: .55rem 1.1rem;
+  font-size: .82rem;
+  transition: background var(--transicion);
+}
+.btn-mini:hover{ background: var(--principal); }
+
+.resultado-caja{
+  margin-top: 1rem;
+  padding: .85rem;
+  border-radius: 8px;
+  background: rgba(244,201,93,0.07);
+  border: 1px dashed var(--borde);
+  font-family: var(--fuente-datos);
+  font-size: .82rem;
+  color: var(--estelar);
+  min-height: 2.4rem;
+  display:none;
+}
+.resultado-caja.visible{ display:block; }
+
+/* Línea de tiempo dentro de la tarjeta de "tiempo" */
+.timeline-mini{ list-style:none; font-size:.82rem; color: var(--texto-tenue); margin-bottom:1rem; }
+.timeline-mini li{ padding: .3rem 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+.timeline-mini b{ color: var(--texto); font-family: var(--fuente-datos); }
+
+/* =====================================================
+   6. FORMULARIO SIMULADO
+   ===================================================== */
+.contacto{
+  padding: 6rem 0;
+  background: linear-gradient(180deg, var(--apoyo), #150a25);
+}
+.contacto-caja{
+  max-width: 640px;
+  margin-inline:auto;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: 2.2rem;
+}
+.form-fila{ display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+@media (max-width:560px){ .form-fila{ grid-template-columns:1fr; } }
+
+.campo-error{
+  color: #ff8b8b;
+  font-size: .74rem;
+  margin-top: .3rem;
+  min-height: 1rem;
+  display:block;
+}
+.campo.invalido input, .campo.invalido select, .campo.invalido textarea{
+  border-color:#ff8b8b;
+}
+.campo textarea{
+  width:100%;
+  min-height: 100px;
+  resize: vertical;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  padding: .6rem .7rem;
+  color: var(--texto);
+  font-family: inherit;
+  font-size: .88rem;
+}
+.campo textarea:focus{ border-color: var(--estelar); }
+
+.form-envio{
+  margin-top: .6rem;
+  width: 100%;
+}
+.aviso-exito{
+  display:none;
+  margin-top: 1.1rem;
+  padding: .9rem 1rem;
+  border-radius: 8px;
+  background: rgba(120, 220, 150, 0.12);
+  border: 1px solid rgba(120,220,150,0.4);
+  color: #9be8b0;
+  font-size: .86rem;
+}
+.aviso-exito.visible{ display:block; }
+
+/* =====================================================
+   7. PIE DE PÁGINA
+   ===================================================== */
+footer{
+  background: #08080b;
+  border-top: 1px solid var(--borde);
+  padding: 3.5rem 0 1.5rem 0;
+}
+.footer-grid{
+  display:grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 2rem;
+  padding-bottom: 2rem;
+}
+@media (max-width:700px){ .footer-grid{ grid-template-columns: 1fr; text-align:center; } }
+
+.footer-grid h4{ font-size:.9rem; margin-bottom:1rem; color: var(--texto); }
+.footer-grid p, .footer-grid a{ font-size:.83rem; color: var(--texto-tenue); }
+.footer-grid ul li{ margin-bottom:.5rem; }
+.footer-grid a:hover{ color: var(--estelar); }
+
+.footer-marca{ display:flex; align-items:center; gap:.5rem; margin-bottom:.8rem; font-family: var(--fuente-titulo); letter-spacing:.05em;}
+.footer-social{ display:flex; gap:.8rem; margin-top:1rem; font-size:1.2rem; }
+@media (max-width:700px){ .footer-social{ justify-content:center; } }
+
+.footer-bottom{
+  text-align:center;
+  padding-top: 1.5rem;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  font-size: .78rem;
+  color: var(--texto-tenue);
+}
+</style>
+</head>
+<body>
+
+<!-- =====================================================
+     ENCABEZADO
+     ===================================================== -->
+<header class="encabezado">
+  <nav class="nav contenedor">
+    <div class="logo"><span class="punto"></span> VÍA LÁCTEA</div>
+    <ul class="nav-enlaces" id="nav-enlaces">
+      <li><a href="#inicio">Inicio</a></li>
+      <li><a href="#datos">Datos</a></li>
+      <li><a href="#herramientas">Herramientas</a></li>
+      <li><a href="#contacto">Contacto</a></li>
+    </ul>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Abrir menú" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+</header>
+
+<!-- =====================================================
+     SECCIÓN PRINCIPAL (HERO)
+     ===================================================== -->
+<section class="hero" id="inicio">
+  <div class="estrellas" aria-hidden="true"></div>
+  <div class="estrellas-js" id="capa-estrellas-js" aria-hidden="true"></div>
+
+  <div class="contenedor">
+    <div class="hero-texto">
+      <span class="eyebrow">Nuestro rincón en el universo</span>
+      <h1>La Vía Láctea</h1>
+      <p>Una espiral barrada de cientos de miles de millones de estrellas, donde nuestro Sol
+        completa una vuelta alrededor del centro galáctico cada 230 millones de años.</p>
+
+      <div class="hero-botones">
+        <button class="btn btn-primario" id="btn-curiosidad">✨ Dato curioso</button>
+        <a href="#datos" class="btn btn-secundario">Ver datos ↓</a>
+      </div>
+    </div>
+
+    <!-- Elemento visual distintivo: galaxia espiral dibujada con CSS -->
+    <div class="galaxia" aria-hidden="true">
+      <div class="galaxia-nucleo"></div>
+      <div class="galaxia-brazos"></div>
+      <div class="galaxia-marcador">
+        <span class="sol"></span>
+        <span class="etiqueta">☉ Estás aquí</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-indicador"><span></span>SCROLL</div>
+</section>
+
+<!-- =====================================================
+     TARJETAS INFORMATIVAS: LA GALAXIA EN CIFRAS
+     ===================================================== -->
+<section class="datos" id="datos">
+  <div class="contenedor">
+    <h2 class="seccion-titulo">La galaxia en cifras</h2>
+    <p class="seccion-subtitulo">Algunas magnitudes que ayudan a dimensionar el hogar cósmico del
+      Sistema Solar.</p>
+
+    <div class="grid-datos">
+      <div class="tarjeta-dato">
+        <div class="icono">🌌</div>
+        <span class="valor">105.700</span>
+        <span class="etiqueta">años luz de diámetro</span>
+      </div>
+      <div class="tarjeta-dato">
+        <div class="icono">✨</div>
+        <span class="valor">100–400 mil M.</span>
+        <span class="etiqueta">estrellas estimadas</span>
+      </div>
+      <div class="tarjeta-dato">
+        <div class="icono">⏳</div>
+        <span class="valor">13.600 M.</span>
+        <span class="etiqueta">años de antigüedad</span>
+      </div>
+      <div class="tarjeta-dato">
+        <div class="icono">🪐</div>
+        <span class="valor">230 M.</span>
+        <span class="etiqueta">años del "año galáctico" del Sol</span>
+      </div>
+    </div>
+
+    <!-- Tarjeta actualizada dinámicamente por JS al presionar "Dato curioso" -->
+    <div class="tarjeta-curiosidad">
+      <div class="icono">🔭</div>
+      <div>
+        <p id="texto-curiosidad">Presiona el botón "Dato curioso" para descubrir algo nuevo sobre la
+          Vía Láctea.</p>
+        <small>Dato <span id="contador-curiosidad">0</span> de <span id="total-curiosidad">7</span></small>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================
+     SERVICIOS / HERRAMIENTAS DE EXPLORACIÓN
+     ===================================================== -->
+<section class="herramientas" id="herramientas">
+  <div class="contenedor">
+    <h2 class="seccion-titulo">Herramientas de exploración</h2>
+    <p class="seccion-subtitulo">Pequeñas calculadoras y buscadores para entender mejor las escalas
+      de nuestra galaxia.</p>
+
+    <!-- Filtro de tarjetas por categoría -->
+    <div class="filtros" id="filtros">
+      <button class="filtro-btn activo" data-categoria="todas">Todas</button>
+      <button class="filtro-btn" data-categoria="distancias">Distancias</button>
+      <button class="filtro-btn" data-categoria="comparacion">Comparación</button>
+      <button class="filtro-btn" data-categoria="tiempo">Tiempo</button>
+    </div>
+
+    <div class="grid-servicios" id="grid-servicios">
+
+      <!-- Tarjeta 1: Calculadora de distancia estelar -->
+      <article class="tarjeta-servicio" data-categoria="distancias">
+        <h3>📏 Distancia estelar</h3>
+        <p class="descripcion">Convierte años luz a kilómetros y estima cuánto tardaría un viaje
+          según distintas velocidades.</p>
+
+        <div class="campo">
+          <label for="input-anios-luz">Distancia en años luz</label>
+          <input type="number" id="input-anios-luz" placeholder="Ej: 4.24 (Próxima Centauri)" min="0" step="any">
+        </div>
+        <div class="campo">
+          <label for="select-velocidad">Velocidad de viaje</label>
+          <select id="select-velocidad">
+            <option value="299792">Velocidad de la luz (c)</option>
+            <option value="17">Sonda Voyager 1 (≈17 km/s)</option>
+            <option value="29979">Nave hipotética (10% de c)</option>
+          </select>
+        </div>
+        <button class="btn-mini" id="btn-calcular-distancia">Calcular</button>
+        <div class="resultado-caja" id="resultado-distancia"></div>
+      </article>
+
+      <!-- Tarjeta 2: Comparador de escalas -->
+      <article class="tarjeta-servicio" data-categoria="comparacion">
+        <h3>⚖️ Comparador de escalas</h3>
+        <p class="descripcion">La mente humana no está diseñada para las distancias cósmicas: estas
+          comparaciones ayudan a imaginarlas.</p>
+        <div class="resultado-caja visible" id="resultado-comparacion">
+          Si la Vía Láctea tuviera el tamaño de un continente, todo el Sistema Solar cabría en una
+          moneda.
+        </div>
+        <button class="btn-mini" id="btn-otra-comparacion" style="margin-top:1rem;">Ver otra comparación</button>
+      </article>
+
+      <!-- Tarjeta 3: Línea de tiempo cósmica -->
+      <article class="tarjeta-servicio" data-categoria="tiempo">
+        <h3>🕰️ Línea de tiempo cósmica</h3>
+        <p class="descripcion">Escribe cuántos millones de años atrás quieres consultar y descubre
+          qué ocurría en esa época.</p>
+        <div class="campo">
+          <label for="input-millones-anios">Millones de años atrás</label>
+          <input type="number" id="input-millones-anios" placeholder="Ej: 4600" min="0" step="any">
+        </div>
+        <button class="btn-mini" id="btn-buscar-epoca">Buscar época</button>
+        <div class="resultado-caja" id="resultado-epoca"></div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================
+     FORMULARIO SIMULADO (SIN ENVÍO REAL A SERVIDOR)
+     ===================================================== -->
+<section class="contacto" id="contacto">
+  <div class="contenedor">
+    <h2 class="seccion-titulo">Únete a la exploración</h2>
+    <p class="seccion-subtitulo">Déjanos tus datos y te compartiremos curiosidades sobre la Vía
+      Láctea. (Formulario simulado: no se envía a ningún servidor.)</p>
+
+    <div class="contacto-caja">
+      <form id="form-contacto" novalidate>
+        <div class="form-fila">
+          <div class="campo" id="campo-nombre">
+            <label for="input-nombre">Nombre</label>
+            <input type="text" id="input-nombre" placeholder="Tu nombre">
+            <span class="campo-error" id="error-nombre"></span>
+          </div>
+          <div class="campo" id="campo-correo">
+            <label for="input-correo">Correo electrónico</label>
+            <input type="text" id="input-correo" placeholder="tucorreo@ejemplo.com">
+            <span class="campo-error" id="error-correo"></span>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label for="select-interes">Área de interés</label>
+          <select id="select-interes">
+            <option>Astronomía general</option>
+            <option>Astrofísica</option>
+            <option>Exploración espacial</option>
+            <option>Divulgación educativa</option>
+          </select>
+        </div>
+
+        <div class="campo" id="campo-mensaje">
+          <label for="input-mensaje">Mensaje</label>
+          <textarea id="input-mensaje" placeholder="Cuéntanos qué te gustaría aprender sobre la Vía Láctea..."></textarea>
+          <span class="campo-error" id="error-mensaje"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primario form-envio" id="btn-enviar">Enviar mensaje</button>
+        <div class="aviso-exito" id="aviso-exito">✅ ¡Gracias! Tu mensaje fue registrado correctamente
+          (simulación). Pronto recibirás novedades sobre la Vía Láctea.</div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================
+     PIE DE PÁGINA
+     ===================================================== -->
+<footer>
+  <div class="contenedor">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-marca"><span>🌌</span> VÍA LÁCTEA</div>
+        <p>Un sitio educativo para explorar los números, herramientas y curiosidades de nuestra
+          galaxia natal.</p>
+        <div class="footer-social">
+          <a href="#" aria-label="Twitter/X">🐦</a>
+          <a href="#" aria-label="Instagram">📸</a>
+          <a href="#" aria-label="YouTube">▶️</a>
+        </div>
+      </div>
+
+      <div>
+        <h4>Navegación</h4>
+        <ul>
+          <li><a href="#inicio">Inicio</a></li>
+          <li><a href="#datos">Datos</a></li>
+          <li><a href="#herramientas">Herramientas</a></li>
+          <li><a href="#contacto">Contacto</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>Contacto</h4>
+        <ul>
+          <li><a href="mailto:hola@vialactea.edu">hola@vialactea.edu</a></li>
+          <li>Proyecto educativo — ADSO</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      © <span id="anio-actual"></span> Vía Láctea — Proyecto educativo. Todos los derechos reservados.
+    </div>
+  </div>
+</footer>
+
+<script>
+/* =========================================================
+   JAVASCRIPT — TODA LA INTERACTIVIDAD DEL SITIO
+   ========================================================= */
+
+/* ---------------------------------------------------------
+   0. UTILIDADES GENERALES
+   --------------------------------------------------------- */
+// Año actual dinámico en el pie de página
+document.getElementById('anio-actual').textContent = new Date().getFullYear();
+
+/* ---------------------------------------------------------
+   1. MENÚ MÓVIL (hamburguesa)
+   --------------------------------------------------------- */
+const navToggle = document.getElementById('nav-toggle');
+const navEnlaces = document.getElementById('nav-enlaces');
+
+navToggle.addEventListener('click', () => {
+  const abierto = navEnlaces.classList.toggle('abierto');
+  navToggle.classList.toggle('abierto');
+  navToggle.setAttribute('aria-expanded', abierto);
+});
+
+// Cierra el menú móvil al hacer clic en un enlace
+navEnlaces.querySelectorAll('a').forEach(enlace => {
+  enlace.addEventListener('click', () => {
+    navEnlaces.classList.remove('abierto');
+    navToggle.classList.remove('abierto');
+  });
+});
+
+/* ---------------------------------------------------------
+   2. GENERACIÓN DE ESTRELLAS ALEATORIAS EN EL HERO
+   --------------------------------------------------------- */
+function generarEstrellas(cantidad) {
+  const capa = document.getElementById('capa-estrellas-js');
+  for (let i = 0; i < cantidad; i++) {
+    const estrella = document.createElement('span');
+    estrella.className = 'estrella-js';
+    estrella.style.left = Math.random() * 100 + '%';
+    estrella.style.top = Math.random() * 100 + '%';
+    estrella.style.animationDelay = (Math.random() * 3).toFixed(2) + 's';
+    capa.appendChild(estrella);
+  }
+}
+generarEstrellas(40);
+
+/* ---------------------------------------------------------
+   3. BOTÓN "DATO CURIOSO" -> actualiza la tarjeta de curiosidad
+   --------------------------------------------------------- */
+const datosCuriosos = [
+  "La Vía Láctea contiene entre 100.000 y 400.000 millones de estrellas.",
+  "Nuestro Sistema Solar tarda unos 230 millones de años en dar una vuelta completa alrededor del centro galáctico: un 'año galáctico'.",
+  "En el centro de la Vía Láctea vive un agujero negro supermasivo llamado Sagitario A*, con una masa equivalente a unos 4 millones de soles.",
+  "La Vía Láctea y la galaxia de Andrómeda se acercan a unos 110 km/s y podrían fusionarse dentro de unos 4.500 millones de años.",
+  "Nuestra galaxia es de tipo espiral barrada: sus brazos nacen de una barra central de estrellas, no directamente del núcleo.",
+  "El Sistema Solar se encuentra en el Brazo de Orión, un brazo secundario ubicado entre dos brazos principales de la galaxia.",
+  "La luz tarda alrededor de 100.000 años en atravesar la Vía Láctea de un extremo a otro."
+];
+let indiceCuriosidad = -1;
+
+const btnCuriosidad = document.getElementById('btn-curiosidad');
+const textoCuriosidad = document.getElementById('texto-curiosidad');
+const contadorCuriosidad = document.getElementById('contador-curiosidad');
+document.getElementById('total-curiosidad').textContent = datosCuriosos.length;
+
+btnCuriosidad.addEventListener('click', () => {
+  indiceCuriosidad = (indiceCuriosidad + 1) % datosCuriosos.length;
+
+  // Pequeña transición de opacidad al cambiar el texto
+  textoCuriosidad.style.opacity = 0;
+  setTimeout(() => {
+    textoCuriosidad.textContent = datosCuriosos[indiceCuriosidad];
+    contadorCuriosidad.textContent = indiceCuriosidad + 1;
+    textoCuriosidad.style.opacity = 1;
+  }, 200);
+
+  // Desplaza suavemente hasta la tarjeta actualizada
+  document.getElementById('datos').scrollIntoView({ behavior: 'smooth' });
+});
+
+/* ---------------------------------------------------------
+   4. FILTRO DE TARJETAS DE HERRAMIENTAS
+   --------------------------------------------------------- */
+const botonesFiltro = document.querySelectorAll('.filtro-btn');
+const tarjetasServicio = document.querySelectorAll('.tarjeta-servicio');
+
+botonesFiltro.forEach(boton => {
+  boton.addEventListener('click', () => {
+    // Marca visualmente el filtro activo
+    botonesFiltro.forEach(b => b.classList.remove('activo'));
+    boton.classList.add('activo');
+
+    const categoria = boton.dataset.categoria;
+
+    tarjetasServicio.forEach(tarjeta => {
+      const coincide = categoria === 'todas' || tarjeta.dataset.categoria === categoria;
+      tarjeta.classList.toggle('oculta', !coincide);
+    });
+  });
+});
+
+/* ---------------------------------------------------------
+   5. CALCULADORA DE DISTANCIA ESTELAR
+   --------------------------------------------------------- */
+const KM_POR_ANIO_LUZ = 9.4607e12; // kilómetros que recorre la luz en un año
+
+document.getElementById('btn-calcular-distancia').addEventListener('click', () => {
+  const inputAnios = document.getElementById('input-anios-luz');
+  const anios = parseFloat(inputAnios.value);
+  const velocidadKmS = parseFloat(document.getElementById('select-velocidad').value);
+  const resultado = document.getElementById('resultado-distancia');
+
+  if (isNaN(anios) || anios <= 0) {
+    resultado.textContent = '⚠️ Ingresa un número de años luz mayor que cero.';
+    resultado.classList.add('visible');
+    return;
+  }
+
+  const distanciaKm = anios * KM_POR_ANIO_LUZ;
+  const segundosViaje = distanciaKm / velocidadKmS;
+  const aniosViaje = segundosViaje / (60 * 60 * 24 * 365.25);
+
+  resultado.innerHTML =
+    'Distancia: ' + distanciaKm.toLocaleString('es-CO', { maximumFractionDigits: 0 }) + ' km<br>' +
+    'Tiempo estimado de viaje: ' + aniosViaje.toLocaleString('es-CO', { maximumFractionDigits: 1 }) + ' años';
+  resultado.classList.add('visible');
+});
+
+/* ---------------------------------------------------------
+   6. COMPARADOR DE ESCALAS (cicla mensajes al presionar el botón)
+   --------------------------------------------------------- */
+const comparaciones = [
+  "Si la Vía Láctea tuviera el tamaño de un continente, todo el Sistema Solar cabría en una moneda.",
+  "Si el Sol fuera del tamaño de una pelota de playa, la Tierra sería una semilla de mostaza a 24 metros de distancia.",
+  "Si comprimiéramos la Vía Láctea al tamaño de un plato, nuestra galaxia vecina, Andrómeda, estaría a solo un par de metros.",
+  "Si la edad del universo fuera un año calendario, la Vía Láctea se habría formado hacia finales de enero."
+];
+let indiceComparacion = 0;
+
+document.getElementById('btn-otra-comparacion').addEventListener('click', () => {
+  indiceComparacion = (indiceComparacion + 1) % comparaciones.length;
+  document.getElementById('resultado-comparacion').textContent = comparaciones[indiceComparacion];
+});
+
+/* ---------------------------------------------------------
+   7. LÍNEA DE TIEMPO CÓSMICA (buscador por millones de años)
+   --------------------------------------------------------- */
+const eventosCosmicos = [
+  { hastaMillones: 13800, texto: 'El Big Bang: el origen del universo observable.' },
+  { hastaMillones: 13600, texto: 'Formación de las primeras galaxias, entre ellas la Vía Láctea.' },
+  { hastaMillones: 4600,  texto: 'Nacimiento del Sol y formación del Sistema Solar.' },
+  { hastaMillones: 4500,  texto: 'Formación de la Tierra.' },
+  { hastaMillones: 3800,  texto: 'Aparición de las primeras formas de vida en la Tierra.' },
+  { hastaMillones: 0.3,   texto: 'Aparición del Homo sapiens.' },
+  { hastaMillones: 0,     texto: 'Hoy: seguimos orbitando el centro de la Vía Láctea.' }
+];
+
+document.getElementById('btn-buscar-epoca').addEventListener('click', () => {
+  const inputMillones = document.getElementById('input-millones-anios');
+  const millones = parseFloat(inputMillones.value);
+  const resultado = document.getElementById('resultado-epoca');
+
+  if (isNaN(millones) || millones < 0) {
+    resultado.textContent = '⚠️ Ingresa un número de millones de años mayor o igual a cero.';
+    resultado.classList.add('visible');
+    return;
+  }
+
+  // Busca el evento cuyo rango temporal más se acerca al valor ingresado
+  let eventoCercano = eventosCosmicos[0];
+  let menorDiferencia = Infinity;
+
+  eventosCosmicos.forEach(evento => {
+    const diferencia = Math.abs(evento.hastaMillones - millones);
+    if (diferencia < menorDiferencia) {
+      menorDiferencia = diferencia;
+      eventoCercano = evento;
+    }
+  });
+
+  resultado.textContent = '📌 ' + eventoCercano.texto;
+  resultado.classList.add('visible');
+});
+
+/* ---------------------------------------------------------
+   8. VALIDACIÓN DEL FORMULARIO SIMULADO
+   --------------------------------------------------------- */
+const formContacto = document.getElementById('form-contacto');
+const btnEnviar = document.getElementById('btn-enviar');
+const avisoExito = document.getElementById('aviso-exito');
+
+function marcarError(idCampo, idError, mensaje) {
+  document.getElementById(idCampo).classList.add('invalido');
+  document.getElementById(idError).textContent = mensaje;
+}
+function limpiarError(idCampo, idError) {
+  document.getElementById(idCampo).classList.remove('invalido');
+  document.getElementById(idError).textContent = '';
+}
+
+formContacto.addEventListener('submit', (evento) => {
+  evento.preventDefault();
+  avisoExito.classList.remove('visible');
+
+  const nombre = document.getElementById('input-nombre').value.trim();
+  const correo = document.getElementById('input-correo').value.trim();
+  const mensaje = document.getElementById('input-mensaje').value.trim();
+  const regexCorreo = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  let formularioValido = true;
+
+  // Validar nombre
+  if (nombre.length < 3) {
+    marcarError('campo-nombre', 'error-nombre', 'Escribe al menos 3 caracteres.');
+    formularioValido = false;
+  } else {
+    limpiarError('campo-nombre', 'error-nombre');
+  }
+
+  // Validar correo
+  if (!regexCorreo.test(correo)) {
+    marcarError('campo-correo', 'error-correo', 'Ingresa un correo con formato válido.');
+    formularioValido = false;
+  } else {
+    limpiarError('campo-correo', 'error-correo');
+  }
+
+  // Validar mensaje
+  if (mensaje.length < 10) {
+    marcarError('campo-mensaje', 'error-mensaje', 'Cuéntanos un poco más (mínimo 10 caracteres).');
+    formularioValido = false;
+  } else {
+    limpiarError('campo-mensaje', 'error-mensaje');
+  }
+
+  if (!formularioValido) return;
+
+  // Simula un envío asíncrono (no hay servidor real)
+  const textoOriginalBoton = btnEnviar.textContent;
+  btnEnviar.textContent = 'Enviando...';
+  btnEnviar.disabled = true;
+
+  setTimeout(() => {
+    avisoExito.classList.add('visible');
+    formContacto.reset();
+    btnEnviar.textContent = textoOriginalBoton;
+    btnEnviar.disabled = false;
+  }, 1200);
+});
+</script>
+</body>
+</html>
